@@ -45,6 +45,7 @@ A documentação oficial fica em [docs/pt-BR](docs/pt-BR/index.md) (e em inglês
 | [Placa de veículo e número de processo do CNJ](docs/pt-BR/api/vehicle-and-court.md) | `BrSpec::vehiclePlate()` e `BrSpec::cnjProcessNumber()`. |
 | [CNH, PIS/PASEP, título de eleitor e RENAVAM](docs/pt-BR/api/registration-numbers.md) | `BrSpec::cnh()`, `BrSpec::pis()`, `BrSpec::voterId()` e `BrSpec::renavam()`. |
 | [Chaves PIX](docs/pt-BR/api/pix-keys.md) | `BrSpec::pixKey()` e os tipos de chave do DICT. |
+| [Dado sensível na trilha de auditoria](docs/pt-BR/api/sensitive-data.md) | `BrSensitiveDataPolicy`, os documentos que ficam fora dos registros de uma entidade auditada. |
 | [Testes](docs/pt-BR/quality/tests.md) | A suíte, as propriedades e o teste de mutação. |
 | [Roadmap](docs/pt-BR/project/roadmap.md) | O que foi entregue e o que pode vir. |
 

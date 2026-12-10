@@ -4,6 +4,21 @@ All notable changes to this package are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-10
+
+### Added
+
+- `BrSensitiveDataPolicy` (`Auditing\`) and `SensitiveDocument`: the Brazilian documents kept out of the change records of an audited entity of the core. It implements `ISensitiveDataPolicy` of `antevemus/aspecification` 2.20.0 and is given to `PdoRepository::withSensitiveData()`: a column that holds a document is recorded as changed, with `RedactedValue` in place of its values. A column is recognized by its name (column or property, cut into words: `cpf`, `cliente_cpf`, `cnh`, `pis`, `nis`, `titulo_eleitor`, `renavam`, `chave_pix`, `telefone`, `celular`, `whatsapp`...) and, for the documents whose check digits make a chance match rare, by the whole value, old or new: a CPF with or without the mask, a CNH, a voter registration number with its twelve digits (shorter, it would match about 3 in 1 000 ordinary short numbers, a CEP among them) and a PIS/PASEP with its mask (a CNPJ too, when asked for). A bare PIS, a RENAVAM, a PIX key, a phone number, a CEP and a plate are recognized by the name only. By default the personal documents (`BrSensitiveDataPolicy::PERSONAL`: CPF, CNH, PIS/PASEP, voter registration number, RENAVAM, PIX key, phone number); CNPJ, CEP and vehicle plate when passed.
+- The page "Sensitive data in an audit trail" (`api/sensitive-data`), both languages, its block run by the suite.
+
+### Changed
+
+- Requires `antevemus/aspecification` `^2.20` (before: `^2.13`), the first version with the audited entities and the port of sensitive data.
+
+### Quality
+
+- Suite: 586 tests. Mutation testing over the whole `src/`: 653 mutants, 636 killed, 17 escaped, all equivalent; MSI 97.40%.
+
 ## [1.1.0] - 2026-11-12
 
 ### Added

@@ -45,6 +45,7 @@ The official documentation lives in [docs/en](docs/en/index.md) (and in Portugue
 | [Vehicle plate and CNJ process number](docs/en/api/vehicle-and-court.md) | `BrSpec::vehiclePlate()` and `BrSpec::cnjProcessNumber()`. |
 | [CNH, PIS/PASEP, voter registration and RENAVAM](docs/en/api/registration-numbers.md) | `BrSpec::cnh()`, `BrSpec::pis()`, `BrSpec::voterId()` and `BrSpec::renavam()`. |
 | [PIX keys](docs/en/api/pix-keys.md) | `BrSpec::pixKey()` and the kinds of key of the DICT. |
+| [Sensitive data in an audit trail](docs/en/api/sensitive-data.md) | `BrSensitiveDataPolicy`, the documents kept out of the change records of an audited entity. |
 | [Tests](docs/en/quality/tests.md) | The suite, the properties and the mutation testing. |
 | [Roadmap](docs/en/project/roadmap.md) | What shipped and what may come. |
 

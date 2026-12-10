@@ -22,6 +22,7 @@ The official documentation of the package, one page per topic. The same pages ex
 - [Vehicle plate and CNJ process number](api/vehicle-and-court.md): `BrSpec::vehiclePlate()` and `BrSpec::cnjProcessNumber()`.
 - [CNH, PIS/PASEP, voter registration and RENAVAM](api/registration-numbers.md): `BrSpec::cnh()`, `BrSpec::pis()`, `BrSpec::voterId()` and `BrSpec::renavam()`.
 - [PIX keys](api/pix-keys.md): `BrSpec::pixKey()` and the kinds of key of the DICT.
+- [Sensitive data in an audit trail](api/sensitive-data.md): `BrSensitiveDataPolicy`, the documents kept out of the change records of an audited entity.
 
 ### Quality
 

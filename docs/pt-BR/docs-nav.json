@@ -44,6 +44,10 @@
         {
           "text": "Chaves PIX",
           "path": "api/pix-keys"
+        },
+        {
+          "text": "Dado sensível na trilha de auditoria",
+          "path": "api/sensitive-data"
         }
       ]
     },

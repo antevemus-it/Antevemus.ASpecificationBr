@@ -16,6 +16,6 @@ vendor/bin/phpunit
 
 ## Mutation testing
 
-Infection runs over the whole `src/` in a scheduled workflow, with minimum scores one point below the last measure. Measured for 1.1.0: 592 mutants, 578 killed, 14 escaped, all equivalent (casts that PHP performs the same way without them, and repetition checks that read `$value[1]` where they read `$value[0]`, equal only when every character is the same); MSI 97.64%, mutation code coverage 100%. For 1.0.0 it was 328 mutants, 321 killed, 7 escaped; MSI 97.87%.
+Infection runs over the whole `src/` in a scheduled workflow, with minimum scores one point below the last measure. Measured for 1.2.0: 653 mutants, 636 killed, 17 escaped, all equivalent (the 14 casts and repetition checks of 1.1.0 below, and three of `BrSensitiveDataPolicy`: a `true` stored under `isset()`, where `false` is found the same, and the cast of a `preg_replace()` that cannot fail); MSI 97.40%, mutation code coverage 100%. Measured for 1.1.0: 592 mutants, 578 killed, 14 escaped, all equivalent (casts that PHP performs the same way without them, and repetition checks that read `$value[1]` where they read `$value[0]`, equal only when every character is the same); MSI 97.64%, mutation code coverage 100%. For 1.0.0 it was 328 mutants, 321 killed, 7 escaped; MSI 97.87%.
 
-The suite has 541 tests (250 in 1.0.0).
+The suite has 586 tests (541 in 1.1.0, 250 in 1.0.0); since 1.2.0 it also writes audited entities to an SQLite trail through the core and checks that no document reaches the table.

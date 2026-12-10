@@ -39,6 +39,7 @@ final class DocumentationBlocksTest extends TestCase
         'vehicle-and-court' => 5,
         'registration-numbers' => 10,
         'pix-keys' => 9,
+        'sensitive-data' => 8,
     ];
 
     /** The page of docs/<language> that hosts each tested block. */
@@ -52,6 +53,7 @@ final class DocumentationBlocksTest extends TestCase
         'vehicle-and-court' => 'api/vehicle-and-court',
         'registration-numbers' => 'api/registration-numbers',
         'pix-keys' => 'api/pix-keys',
+        'sensitive-data' => 'api/sensitive-data',
     ];
 
     /** The README of each language: its only block is the Quick Start, run here too. */

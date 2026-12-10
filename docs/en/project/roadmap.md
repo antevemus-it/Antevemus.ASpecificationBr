@@ -4,6 +4,7 @@
 
 - **1.0.0:** CPF, CNPJ (numeric and alphanumeric), CEP, phone number, vehicle plate (legacy and Mercosur) and CNJ process number, with `DocumentFormat`, `PhoneKind` and `PlateKind`, the `BrSpec` facade and the codec names.
 - **1.1.0:** CNH (driver's license number), PIS/PASEP (NIS/NIT), voter registration number (título de eleitor) and RENAVAM, with their check digits; PIX keys as the DICT stores them (a CPF, a CNPJ, a mobile number, an e-mail or the random key), with `PixKeyKind`.
+- **1.2.0:** `BrSensitiveDataPolicy` and `SensitiveDocument`: the Brazilian documents kept out of the change records of an audited entity (ASpecification 2.20.0), by the name of the column and, for a CPF, a CNH, a twelve-digit voter registration number and a masked PIS/PASEP, by the value; see [Sensitive data in an audit trail](../api/sensitive-data.md).
 
 ## On demand
 

@@ -4,6 +4,7 @@
 
 - **1.0.0:** CPF, CNPJ (numérico e alfanumérico), CEP, telefone, placa de veículo (antiga e Mercosul) e número de processo do CNJ, com `DocumentFormat`, `PhoneKind` e `PlateKind`, a fachada `BrSpec` e os nomes no codec.
 - **1.1.0:** CNH, PIS/PASEP (NIS/NIT), título de eleitor e RENAVAM, com os dígitos verificadores; chaves PIX como o DICT as guarda (um CPF, um CNPJ, um celular, um e-mail ou a chave aleatória), com o `PixKeyKind`.
+- **1.2.0:** `BrSensitiveDataPolicy` e `SensitiveDocument`: os documentos brasileiros que ficam fora dos registros de alteração de uma entidade auditada (ASpecification 2.20.0), pelo nome da coluna e, para CPF, CNH, título de eleitor com doze dígitos e PIS/PASEP com máscara, pelo valor; veja [Dado sensível na trilha de auditoria](../api/sensitive-data.md).
 
 ## Sob demanda
 

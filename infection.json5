@@ -1,9 +1,12 @@
-// Mutation testing of antevemus/aspecification-br (1.1.0): the whole src/. Runs in the scheduled workflow
+// Mutation testing of antevemus/aspecification-br (1.2.0): the whole src/. Runs in the scheduled workflow
 // (.github/workflows/quality.yml) with a coverage driver (pcov); locally:
 //
 //   XDEBUG_MODE=off vendor/bin/infection --threads=max --only-covering-test-cases \
 //       --initial-tests-php-options="-d pcov.enabled=1 -d pcov.directory=$PWD/src"
 //
+// Measured on 2026-12-10 (1.2.0 against ASpecification 2.20.0, Infection with pcov, 6 threads): 653 mutants, 636
+// killed, 17 escaped, MSI 97.40%: the fourteen equivalents of 1.1.0 below and three of BrSensitiveDataPolicy: two `= true` under isset() (a false stored there is found
+// the same) and the (string) cast of its preg_replace(). The minimum scores stay at 96.
 // Measured on 2026-11-13 (1.1.0 against ASpecification 2.13.0, Infection 0.35.10, PHP 8.4.27 with pcov): 592
 // mutants, 578 killed, 0 errors, 0 syntax errors, 0 time-outs, 14 escaped, all equivalent:
 // - nine (int) casts of a digit in an arithmetic expression (PHP converts a numeric string the same way): the

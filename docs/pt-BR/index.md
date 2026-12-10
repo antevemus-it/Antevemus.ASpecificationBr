@@ -22,6 +22,7 @@ A documentação oficial do pacote, uma página por assunto. As mesmas páginas 
 - [Placa de veículo e número de processo do CNJ](api/vehicle-and-court.md): `BrSpec::vehiclePlate()` e `BrSpec::cnjProcessNumber()`.
 - [CNH, PIS/PASEP, título de eleitor e RENAVAM](api/registration-numbers.md): `BrSpec::cnh()`, `BrSpec::pis()`, `BrSpec::voterId()` e `BrSpec::renavam()`.
 - [Chaves PIX](api/pix-keys.md): `BrSpec::pixKey()` e os tipos de chave do DICT.
+- [Dado sensível na trilha de auditoria](api/sensitive-data.md): `BrSensitiveDataPolicy`, os documentos que ficam fora dos registros de uma entidade auditada.
 
 ### Qualidade
 

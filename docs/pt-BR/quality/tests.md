@@ -16,6 +16,6 @@ vendor/bin/phpunit
 
 ## Teste de mutação
 
-O Infection roda sobre todo o `src/` num workflow agendado, com pisos um ponto abaixo da última medida. Medido para a 1.1.0: 592 mutantes, 578 mortos, 14 escaparam, todos equivalentes (conversões que o PHP faz do mesmo jeito sem elas, e checagens de repetição que leem `$value[1]` onde leem `$value[0]`, iguais só quando todos os caracteres são iguais); MSI 97,64 %, cobertura de mutação 100 %. Na 1.0.0 foram 328 mutantes, 321 mortos, 7 escaparam; MSI 97,87 %.
+O Infection roda sobre todo o `src/` num workflow agendado, com pisos um ponto abaixo da última medida. Medido para a 1.2.0: 653 mutantes, 636 mortos, 17 escaparam, todos equivalentes (as 14 conversões e conferências de repetição da 1.1.0, abaixo, e três da `BrSensitiveDataPolicy`: um `true` guardado sob `isset()`, onde `false` é achado igual, e a conversão de um `preg_replace()` que não falha); MSI 97,40%, cobertura de código por mutação 100%. Medido para a 1.1.0: 592 mutantes, 578 mortos, 14 escaparam, todos equivalentes (conversões que o PHP faz do mesmo jeito sem elas, e checagens de repetição que leem `$value[1]` onde leem `$value[0]`, iguais só quando todos os caracteres são iguais); MSI 97,64 %, cobertura de mutação 100 %. Na 1.0.0 foram 328 mutantes, 321 mortos, 7 escaparam; MSI 97,87 %.
 
-A suíte tem 541 testes (250 na 1.0.0).
+A suíte tem 586 testes (541 na 1.1.0, 250 na 1.0.0); desde a 1.2.0 ela também grava entidades auditadas numa trilha SQLite pelo núcleo e confere que nenhum documento chega à tabela.

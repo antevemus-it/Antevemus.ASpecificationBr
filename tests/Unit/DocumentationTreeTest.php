@@ -44,10 +44,11 @@ final class DocumentationTreeTest extends TestCase
         'api/vehicle-and-court' => 1, // vehicle plate and CNJ process number
         'api/registration-numbers' => 1, // CNH, PIS/PASEP, voter registration number and RENAVAM
         'api/pix-keys' => 1, // PIX keys
+        'api/sensitive-data' => 1, // BrSensitiveDataPolicy (1.2.0)
     ];
 
     /** Every block is tested: DocumentationBlocksTest::BLOCKS has as many. */
-    private const PHP_BLOCKS_TOTAL = 9;
+    private const PHP_BLOCKS_TOTAL = 10;
 
     /**
      * Material that lives only on the internal line (docs/RELEASING.md, the Reversa folders and the
