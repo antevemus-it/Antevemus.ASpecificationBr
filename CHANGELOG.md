@@ -4,6 +4,18 @@ All notable changes to this package are recorded here. The format follows [Keep 
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-20
+
+A PATCH release for the CI only. No change in `src/` nor in the tests.
+
+### Changed
+
+- **CI**: the test matrix runs PHP 8.2, 8.3, 8.4, 8.5 and 8.6 (8.5 and 8.6 added; the suite passes on PHP 8.5.14 and 8.6.1 with no change). The Quality workflow (mutation testing) runs on every push to `main` instead of every Monday: the code only changes with a push. The page Tests and `infection.json5` say so.
+
+### Quality
+
+- Suite: 586 tests, the same as in 1.2.0, on PHP 8.2.37, 8.3.37, 8.4.28, 8.5.14 and 8.6.1.
+
 ## [1.2.0] - 2026-12-10
 
 ### Added
