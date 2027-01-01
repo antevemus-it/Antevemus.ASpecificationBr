@@ -29,13 +29,14 @@ final class RegistrationNumberSpecificationsTest extends TestCase
     {
         return [
             'plain' => ['46602254573', true],
-            'first remainder 10 and second 10: the second digit is 0' => ['18682364800', true],
-            'first remainder 10 and second 10, with the discount taken (8)' => ['18682364808', false],
+            'first remainder 10 and second 10: the discount gives 8' => ['18682364808', true],
+            'first remainder 10 and second 10, the discount forgotten (0)' => ['18682364800', false],
             'first remainder 10 and second 5: the discount gives 3' => ['66742326403', true],
             'first remainder 10 and second 5, the discount forgotten (5)' => ['66742326405', false],
-            'first remainder 10 and second 0: no completion (9 refused)' => ['08657511109', false],
-            'first remainder 10 and second 0: no completion (0 refused)' => ['08657511100', false],
-            'first remainder 10 and second 1: no completion (0 refused)' => ['15518794400', false],
+            'first remainder 10 and second 0: the discount goes around the modulo and gives 9' => ['08657511109', true],
+            'first remainder 10 and second 0, the discount forgotten (0)' => ['08657511100', false],
+            'first remainder 10 and second 1: the discount goes around the modulo to 10, written 0' => ['15518794400', true],
+            'first remainder 10 and second 1, the discount forgotten (1)' => ['15518794401', false],
             'second remainder 10 without discount, written 0' => ['33778190700', true],
             'first check digit wrong' => ['46602254583', false],
             'second check digit wrong' => ['46602254572', false],
@@ -64,37 +65,33 @@ final class RegistrationNumberSpecificationsTest extends TestCase
     }
 
     /**
-     * Bases whose first remainder is 10 (first check digit 0, discount 2) and whose second remainder is 0 or 1:
-     * the second digit would be negative, so no pair of check digits completes them.
+     * The three classes of bases whose discount goes around the modulo, and a base of each other class.
      *
-     * @return array<string, array{string}>
+     * @return array<string, array{string, string}>
      */
-    public static function cnhBasesWithoutCompletion(): array
+    public static function cnhBasesAndTheirCheckDigits(): array
     {
         return [
-            'second remainder 0' => ['086575111'],
-            'second remainder 1' => ['155187944'],
+            'first remainder 10, second 0' => ['086575111', '09'],
+            'first remainder 10, second 1' => ['155187944', '00'],
+            'first remainder 10, second 10' => ['186823648', '08'],
+            'first remainder 10, second 10, both sums below 11' => ['100000001', '08'],
+            'first remainder 10, second 5' => ['667423264', '03'],
+            'second remainder 10, no discount' => ['337781907', '00'],
+            'neither remainder is 10' => ['466022545', '73'],
         ];
     }
 
-    #[DataProvider('cnhBasesWithoutCompletion')]
-    public function testACnhBaseWithANegativeSecondDigitHasNoCompletion(string $base): void
-    {
-        for ($pair = 0; $pair <= 99; $pair++) {
-            $candidate = $base . sprintf('%02d', $pair);
-            self::assertFalse((new CnhSpecification())->isSatisfiedBy($candidate), $candidate);
-        }
-    }
-
-    public function testACnhBaseWithTheDiscountAndSecondRemainder10HasOnlyTheCompletion00(): void
+    #[DataProvider('cnhBasesAndTheirCheckDigits')]
+    public function testACnhBaseHasExactlyOnePairOfCheckDigits(string $base, string $digits): void
     {
         $accepted = [];
         for ($pair = 0; $pair <= 99; $pair++) {
-            if ((new CnhSpecification())->isSatisfiedBy('186823648' . sprintf('%02d', $pair))) {
+            if ((new CnhSpecification())->isSatisfiedBy($base . sprintf('%02d', $pair))) {
                 $accepted[] = sprintf('%02d', $pair);
             }
         }
-        self::assertSame(['00'], $accepted);
+        self::assertSame([$digits], $accepted);
     }
 
     /**

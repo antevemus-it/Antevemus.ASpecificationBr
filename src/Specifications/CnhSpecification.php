@@ -16,14 +16,13 @@ use Antevemus\ASpecificationBr\Internal\CheckDigits;
  * The candidate is a string of eleven digits: nine and two security check digits (Contran Resolution
  * 886/2021, art. 4, I, which does not publish how they are computed). The number has no official mask, so no
  * other writing is accepted, and nothing is trimmed. A repetition of one digit is refused. The check digits
- * follow literally the modulo 11 routine attributed to Denatran and used by the public validators, with its
- * adjustment: when the first remainder is 10, the first digit is 0 and the second is lowered by 2, and a base
- * whose second digit would be negative has no valid completion; see CheckDigits::isCnh(). The number of the form ("espelho") and the RENACH are other numbers. Whether the
- * license was issued or is valid is a question for the registry. The failure message never repeats the
- * candidate.
+ * follow the modulo 11 routine attributed to Denatran, with its adjustment: when the first remainder is 10, the
+ * first digit is 0 and the second is lowered by 2, modulo 11; see CheckDigits::isCnh(). The number of the form
+ * ("espelho") and the RENACH are other numbers. Whether the license was issued or is valid is a question for
+ * the registry. The failure message never repeats the candidate.
  *
  * @extends AbstractSpecification<string>
- * @version    1.1.0
+ * @version    1.3.0
  * @package    Antevemus\ASpecificationBr
  * @subpackage Specifications
  * @author     Heliton Junior (CTO) - <contato@antevemus.com.br>

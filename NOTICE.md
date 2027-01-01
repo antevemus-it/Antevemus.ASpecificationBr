@@ -70,8 +70,8 @@ descriptions say so below), not by porting any implementation:
 - Legacy and Mercosur vehicle plates: Contran.
 - Driver's license registration number (CNH): Contran Resolution 886/2021
   (nine characters and two security check digits; it does not publish their
-  algorithm), with the check-digit routine attributed to Denatran and used
-  by the public validators, followed literally.
+  algorithm), with the check-digit routine attributed to Denatran, whose
+  discount of 2 is taken modulo 11.
 - PIS/PASEP (NIS/NIT) check digit: the routine of the Caixa as public
   descriptions give it.
 - Voter registration number: TSE Resolution 23.659/2021, art. 36, sole

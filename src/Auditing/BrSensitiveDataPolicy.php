@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Antevemus\ASpecificationBr\Auditing;
 
 use Antevemus\ASpecification\Auditing\ISensitiveDataPolicy;
-use Antevemus\ASpecification\Contracts\ISpecification;
-use Antevemus\ASpecificationBr\BrSpec;
-use Antevemus\ASpecificationBr\DocumentFormat;
+use Antevemus\ASpecification\Repositories\Pdo\Mapping\EntityMapping;
+use Antevemus\ASpecificationBr\Internal\DocumentFinder;
 use Antevemus\ASpecificationBr\SensitiveDocument;
+use InvalidArgumentException;
 
 /**
  * BrSensitiveDataPolicy - Brazilian documents kept out of the change records of an audited entity.
@@ -18,19 +18,22 @@ use Antevemus\ASpecificationBr\SensitiveDocument;
  * never the document. A column is recognized two ways:
  *
  * - **By its name** (column or property, cut into words at underscores, hyphens, dots, digits and camelCase
- *   humps): `cpf`, `cliente_cpf`, `cpfCnpj`, `cnh`, `pis`, `nis`, `titulo_eleitor`, `renavam`, `chave_pix`,
- *   `telefone`, `celular`, `whatsapp`...
- * - **By its value**, whatever the column is called, for the documents whose check digits make a chance
- *   match rare: a CPF (written with or without the mask), a CNH, a voter registration number written with
- *   its twelve digits (two check digits and the code of the state; a shorter one, without the leading zeros
- *   of its sequence, would match about 3 in 1 000 ordinary short numbers, a CEP among them) and a PIS/PASEP
- *   written with its mask; a CNPJ too when it is asked for. A bare PIS (one check digit), a RENAVAM, a PIX key (a random key is any UUID), a phone number, a
- *   CEP and a plate are recognized by the name only: by the value they would hide ordinary numbers and
- *   identifiers. Only strings are inspected, as the forms are written.
+ *   humps, without accents and without "de", "do", "da"). A name rare in other words is found inside a word
+ *   (`nrtelefone`, `cpfcnpj`, `chavepix`); a common one (`pis`, `pix`, `tel`, `cel`) is a whole word, with
+ *   or without a plural or a prefix of number (`nrpis`). A PIS beside a word of the tax (`aliquota_pis`,
+ *   `pis_cofins`) is the tax, unless the name also has a word of a person or of a number (`numero_pis_base`).
+ *   The page of this class lists every name. withReadable() releases a column by its name, and hiddenColumns()
+ *   tells, before anything is written, what an entity has hidden.
+ * - **By its value**, whatever the column is called and wherever the document stands in the text, for the
+ *   documents whose check digits make a chance match rare: CPF, CNH, voter registration number with its twelve
+ *   digits, PIS/PASEP written with separators, and CNPJ when asked for; also a CPF, a CNH or a CNPJ stored in a
+ *   numeric column. See Internal\DocumentFinder for the writings. A bare PIS (one check digit), a RENAVAM, a
+ *   PIX key (a random key is any UUID), a phone number, a CEP and a plate are recognized by the name only: by
+ *   the value they would hide ordinary numbers and identifiers.
  *
  * The core of the library knows no Brazilian document; this policy is how the satellite adds them.
  *
- * @version    1.2.0
+ * @version    1.3.0
  * @package    Antevemus\ASpecificationBr
  * @author     Heliton Junior (CTO) - <contato@antevemus.com.br>
  * @copyright  Copyright (c) 2026 Antevemus Soluções Inovadoras em TI Ltda.
@@ -49,70 +52,141 @@ final class BrSensitiveDataPolicy implements ISensitiveDataPolicy
         SensitiveDocument::Phone,
     ];
 
-    /** Words of a name, per document. */
+    /** Per document, the short names: a whole word of the name. */
     private const WORDS = [
-        'cpf' => ['cpf'],
-        'cnh' => ['cnh'],
-        'pis' => ['pis', 'pasep', 'nis', 'nit'],
-        'voterId' => ['tituloeleitor'],
-        'renavam' => ['renavam'],
+        'pis' => ['pis', 'nis', 'nit', 'pisnis', 'nisnit'],
         'pixKey' => ['pix'],
-        'phone' => ['telefone', 'telefones', 'celular', 'celulares', 'fone', 'phone', 'phones', 'mobile', 'whatsapp', 'tel'],
-        'cnpj' => ['cnpj'],
-        'cep' => ['cep', 'zipcode'],
+        'phone' => [
+            'fone', 'phone', 'mobile', 'whats', 'zap', 'wpp', 'fax', 'tel', 'cel',
+            'telres', 'telresidencial', 'telcom', 'telcomercial', 'foneres', 'fonecom', 'fonecel',
+        ],
+        'cep' => ['cep', 'postcode'],
         'vehiclePlate' => ['placa'],
     ];
 
-    /** Two adjacent words of a name, per document. */
+    /** Per document, the names found even inside a word. */
+    private const STEMS = [
+        'cpf' => ['cpf'],
+        'cnh' => ['cnh'],
+        'pis' => ['pasep'],
+        'voterId' => ['tituloeleitor', 'titulodeeleitor', 'titeleitor'],
+        'renavam' => ['renavam', 'renavan'],
+        'pixKey' => ['chavepix', 'pixchave', 'pixkey'],
+        'phone' => ['telefone', 'celular', 'whatsapp', 'telephone', 'phonenumber', 'mobilephone', 'cellphone'],
+        'cnpj' => ['cnpj'],
+        'cep' => ['zipcode', 'postalcode'],
+        'vehiclePlate' => ['placaveiculo', 'licenseplate'],
+    ];
+
+    /** Words with one of the names above inside that are no document: a phone call and an energy company. */
+    private const OTHER_WORDS = ['telefonema', 'telefonemas', 'cpfl'];
+
+    /** Per document, two adjacent words of a name. */
     private const COMPOUNDS = [
-        'voterId' => ['titulo eleitor', 'titulo eleitoral', 'voter id', 'voter registration'],
-        'cep' => ['zip code', 'postal code'],
+        'cnh' => ['carteira habilitacao', 'nacional habilitacao', 'carteira motorista', 'driver license', 'drivers license'],
+        'voterId' => ['titulo eleitor', 'titulo eleitoral', 'tit eleitor', 'inscricao eleitoral', 'voter id', 'voter registration'],
+        'cep' => ['zip code', 'postal code', 'codigo postal'],
         'vehiclePlate' => ['license plate', 'vehicle plate'],
     ];
 
-    /** @var array<string, true> */
-    private array $words = [];
+    private const PIS = ['pis', 'pasep'];
 
-    /** @var array<string, true> */
-    private array $compounds = [];
+    /** Words that make the PIS of a name the tax, and not the number of a person; in the plural too. */
+    private const TAX_WORDS = [
+        'aliquota', 'aliq', 'valor', 'vlr', 'vl', 'base', 'bc', 'cst', 'percentual', 'percentuais', 'perc', 'taxa', 'total', 'totais',
+        'retido', 'retida', 'retencao', 'retencoes', 'recolher', 'recuperar', 'credito', 'debito', 'imposto', 'tributo',
+        'cofins', 'icms', 'ipi', 'iss', 'csll', 'irpj', 'irrf', 'tax', 'rate', 'amount',
+    ];
 
-    /** @var list<ISpecification> */
-    private array $values = [];
+    /** Words that keep it the number of a person, whatever the others say; in the plural too. */
+    private const PERSON_WORDS = [
+        'numero', 'num', 'nro', 'nr', 'id', 'inscricao', 'number', 'pessoa', 'cliente', 'titular', 'trabalhador', 'funcionario',
+        'colaborador', 'empregado', 'segurado', 'beneficiario', 'contribuinte', 'prestador', 'responsavel', 'socio', 'dependente',
+        'usuario', 'paciente', 'aluno', 'person', 'client', 'customer', 'user', 'worker', 'employee',
+    ];
+
+    private const CONNECTORS = ['de', 'do', 'da', 'dos', 'das'];
+
+    /**
+     * Where the humps of a name are cut: "CPFCliente" and "CPFcliente" ask for two readings, and one is enough.
+     * "Unit" is cut first: "VLUnit" would be read as "VLU nit".
+     */
+    private const HUMPS = [
+        ['/(?=Units?(?![a-z]))/', '/(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])/'],
+        ['/(?=Units?(?![a-z]))/', '/(?<=[a-z])(?=[A-Z])|(?<=[A-Z]{2})(?=[a-z])/'],
+    ];
+
+    private const ACCENTS = [
+        'á' => 'a', 'à' => 'a', 'â' => 'a', 'ã' => 'a', 'é' => 'e', 'ê' => 'e', 'í' => 'i', 'ó' => 'o', 'ô' => 'o', 'õ' => 'o', 'ú' => 'u', 'ç' => 'c',
+        'Á' => 'A', 'À' => 'A', 'Â' => 'A', 'Ã' => 'A', 'É' => 'E', 'Ê' => 'E', 'Í' => 'I', 'Ó' => 'O', 'Ô' => 'O', 'Õ' => 'O', 'Ú' => 'U', 'Ç' => 'C',
+    ];
 
     /** @var list<SensitiveDocument> */
     private array $documents;
 
-    /** True when voter registration numbers are hidden by their value (twelve digits only) */
-    private bool $voterIds = false;
+    /** Expression that recognizes one word, or two adjacent words with a space between them */
+    private string $names;
+
+    private DocumentFinder $finder;
+
+    /** @var array<string, true> Names released by withReadable() */
+    private array $readable = [];
 
     /**
      * @param SensitiveDocument ...$documents The documents to hide (none: PERSONAL)
      */
     public function __construct(SensitiveDocument ...$documents)
     {
-        $documents = $documents === [] ? self::PERSONAL : $documents;
         $chosen = [];
-        foreach ($documents as $document) {
+        foreach ($documents === [] ? self::PERSONAL : $documents as $document) {
             $chosen[$document->value] = $document;
-            foreach (self::WORDS[$document->value] as $word) {
-                $this->words[$word] = true;
-            }
-            foreach (self::COMPOUNDS[$document->value] ?? [] as $compound) {
-                $this->compounds[$compound] = true;
-            }
-            $value = match ($document) {
-                SensitiveDocument::Cpf => BrSpec::cpf(),
-                SensitiveDocument::Cnh => BrSpec::cnh(),
-                SensitiveDocument::Pis => BrSpec::pis(DocumentFormat::Masked),
-                SensitiveDocument::Cnpj => BrSpec::cnpj(),
-                default => null,
-            };
-            if ($value !== null) {
-                $this->values[] = $value;
-            }
         }
         $this->documents = array_values($chosen);
-        $this->voterIds = isset($chosen[SensitiveDocument::VoterId->value]);
+        $this->finder = new DocumentFinder(...$this->documents);
+
+        $words = array_merge(...array_values(array_intersect_key(self::WORDS, $chosen)));
+        $stems = array_merge(...array_values(array_intersect_key(self::STEMS, $chosen)));
+        $compounds = array_merge(...array_values(array_intersect_key(self::COMPOUNDS, $chosen)));
+        $whole = [...$compounds, ...array_map(static fn (string $word): string => '(?:nr|nro|num|numero|nu|cod|codigo)?' . $word . 's?', $words)];
+        $this->names = '/^(?!(?:' . implode('|', self::OTHER_WORDS) . ')$)(?:' . implode('|', [...$whole, '[a-z]*(?:' . implode('|', $stems) . ')[a-z]*']) . ')$/D';
+    }
+
+    /**
+     * A policy that does not hide these columns by their name: `whatsapp_optin` holds a consent, not a phone
+     * number. The name is exact, of the column or of its property, in every entity this policy is given to. A
+     * released column is still hidden when its value is, or holds, a document recognized by the value.
+     *
+     * @throws InvalidArgumentException When a name is empty: it would release every column without a property
+     */
+    public function withReadable(string ...$names): self
+    {
+        $policy = clone $this;
+        foreach ($names as $name) {
+            if ($name === '') {
+                throw new InvalidArgumentException('withReadable() takes the names of columns or properties; an empty name was given.');
+            }
+            $policy->readable[$name] = true;
+        }
+
+        return $policy;
+    }
+
+    /**
+     * The columns of an entity this policy hides by their name, whatever they hold: ask before the first record
+     * is written, for a value left out of the trail cannot be put back, nor a document taken out of it.
+     *
+     * @return list<string>
+     */
+    public function hiddenColumns(EntityMapping $mapping): array
+    {
+        $hidden = [];
+        foreach ($mapping->getColumns() as $column) {
+            if ($this->isSensitiveColumn($mapping->getEntityClass(), $column->column, $column->property)) {
+                $hidden[] = $column->column;
+            }
+        }
+
+        return $hidden;
     }
 
     /**
@@ -127,32 +201,72 @@ final class BrSensitiveDataPolicy implements ISensitiveDataPolicy
 
     public function isSensitiveColumn(string $entityClass, string $column, string $property): bool
     {
+        if (isset($this->readable[$column]) || isset($this->readable[$property])) {
+            return false;
+        }
+
         return $this->isSensitiveName($column) || $this->isSensitiveName($property);
     }
 
+    /** True when the value is a document recognized by the value, or a text that holds one. */
     public function isSensitiveValue(mixed $value): bool
     {
-        // The specifications accept only strings: an integer, a float or a boolean is never a document here
-        foreach ($this->values as $specification) {
-            if ($specification->isSatisfiedBy($value)) {
-                return true;
-            }
-        }
-
-        return $this->voterIds && is_string($value) && strlen($value) === 12 && BrSpec::voterId()->isSatisfiedBy($value);
+        return $this->finder->isIn($value);
     }
 
-    /** True when the name, cut into words, names one of the documents. */
+    /** True when the name, cut into words, names one of the documents and was not released. */
     public function isSensitiveName(string $name): bool
     {
-        $spaced = (string) preg_replace(['/([a-z])([A-Z])/', '/([A-Z]+)([A-Z][a-z])/'], '$1 $2', $name);
-        $words = preg_split('/[^a-z]+/', strtolower($spaced), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        if (isset($this->readable[$name])) {
+            return false;
+        }
+        [$first, $second] = [self::words($name, self::HUMPS[0]), self::words($name, self::HUMPS[1])];
+        if ($first === null || $second === null) {
+            return true; // the name could not be read, and its column is not shown
+        }
+        if (!self::hasOneOf([...$first, ...$second], self::PERSON_WORDS)) {
+            // The first reading is the usual one: a tax there is a tax in the second, which may cut its words
+            // ("pisBCValor" is "pis BCV alor"); a tax only in the second ("pisBCampanha", "pis BC ampanha") is not one in the first.
+            $isTax = array_intersect($first, self::PIS) !== [] && self::hasOneOf($first, self::TAX_WORDS);
+            $first = $isTax ? array_diff($first, self::PIS) : $first;
+            $second = $isTax || self::hasOneOf($second, self::TAX_WORDS) ? array_diff($second, self::PIS) : $second;
+        }
+
+        return $this->nameADocument($first) || ($second !== $first && $this->nameADocument($second));
+    }
+
+    /** @param array<int, string> $words By their place in the name */
+    private function nameADocument(array $words): bool
+    {
         foreach ($words as $i => $word) {
-            if (isset($this->words[$word]) || (isset($words[$i + 1]) && isset($this->compounds[$word . ' ' . $words[$i + 1]]))) {
-                return true;
+            if (preg_match($this->names, $word) !== 0 || (isset($words[$i + 1]) && preg_match($this->names, $word . ' ' . $words[$i + 1]) !== 0)) {
+                return true; // not zero: found, or the expression failed
             }
         }
 
         return false;
+    }
+
+    /**
+     * The words of a name, in small letters, without accents and connectors.
+     *
+     * @param list<string> $humps
+     * @return list<string>|null Null when an expression failed
+     */
+    private static function words(string $name, array $humps): ?array
+    {
+        $spaced = preg_replace($humps, ' ', strtr($name, self::ACCENTS));
+        $words = $spaced === null ? false : preg_split('/[^a-z]+/', strtolower($spaced), -1, PREG_SPLIT_NO_EMPTY);
+
+        return $words === false ? null : array_values(array_diff($words, self::CONNECTORS));
+    }
+
+    /**
+     * @param list<string> $words
+     * @param list<string> $known In the singular; the plural in "s" or "es" counts too
+     */
+    private static function hasOneOf(array $words, array $known): bool
+    {
+        return preg_grep('/^(?:' . implode('|', $known) . ')(?:e?s)?$/D', $words) !== [];
     }
 }

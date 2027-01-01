@@ -44,17 +44,20 @@ final class DocumentationTreeTest extends TestCase
         'api/vehicle-and-court' => 1, // vehicle plate and CNJ process number
         'api/registration-numbers' => 1, // CNH, PIS/PASEP, voter registration number and RENAVAM
         'api/pix-keys' => 1, // PIX keys
-        'api/sensitive-data' => 1, // BrSensitiveDataPolicy (1.2.0)
+        'api/sensitive-data' => 2, // BrSensitiveDataPolicy (1.2.0), the columns it hides (1.3.0)
     ];
 
     /** Every block is tested: DocumentationBlocksTest::BLOCKS has as many. */
-    private const PHP_BLOCKS_TOTAL = 10;
+    private const PHP_BLOCKS_TOTAL = 11;
 
     /**
      * Material that lives only on the internal line (docs/RELEASING.md, the Reversa folders and the
      * identifiers of the internal planning) and must never reach a public page; compared ignoring case.
      */
-    private const INTERNAL = ['_reversa', '.reversa', 'docs/RELEASING', 'forward 061', 'RN-0', 'FiscalBrasil', 'Virttus', 'TaxpayerId'];
+    private const INTERNAL = ['_reversa', '.reversa', 'docs/RELEASING', 'forward 061', 'RN-0', 'TaxpayerId'];
+
+    /** More names of the same kind, one per line, in a file of the internal line that is not published. */
+    private const INTERNAL_NAMES_FILE = '/docs/internal-names.txt';
 
     /** The files of the repository root a page or a README may link to, besides the language folders. */
     private const PUBLIC_ROOT_FILES = ['README.md', 'README.pt-BR.md', 'CHANGELOG.md', 'ROADMAP.md', 'LICENSE', 'NOTICE.md', 'THIRD_PARTY_NOTICES.md'];
@@ -205,7 +208,7 @@ final class DocumentationTreeTest extends TestCase
         $root = (string) realpath(self::root());
         foreach ($files as $file => $folders) {
             $text = (string) file_get_contents(self::root() . '/' . $file);
-            foreach (self::INTERNAL as $internal) {
+            foreach (self::internalNames() as $internal) {
                 self::assertStringNotContainsStringIgnoringCase($internal, $text, "{$file}: nothing of the internal material ({$internal})");
             }
             self::assertDoesNotMatchRegularExpression('#dev\.azure\.com|visualstudio\.com#i', $text, "{$file}: no link to Azure DevOps");
@@ -216,6 +219,11 @@ final class DocumentationTreeTest extends TestCase
                 self::assertTrue($inside !== [] || in_array($relative, self::PUBLIC_ROOT_FILES, true), "{$file}: the link {$target} points to a public file ({$relative})");
             }
         }
+        foreach (self::codeAndNotes() as $file) {
+            foreach (self::unpublishedNames() as $name) {
+                self::assertStringNotContainsStringIgnoringCase($name, (string) file_get_contents($file), "{$file}: no internal name");
+            }
+        }
     }
 
     // ---------------------------------------------------------------------------------------------------
@@ -223,6 +231,33 @@ final class DocumentationTreeTest extends TestCase
     private static function root(): string
     {
         return dirname(__DIR__, 2);
+    }
+
+    /** @return list<string> */
+    private static function internalNames(): array
+    {
+        return [...self::INTERNAL, ...self::unpublishedNames()];
+    }
+
+    /** @return list<string> empty on the public line, where the file does not exist */
+    private static function unpublishedNames(): array
+    {
+        $file = self::root() . self::INTERNAL_NAMES_FILE;
+
+        return is_file($file) ? (file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: []) : [];
+    }
+
+    /** @return list<string> the published files that are neither a page nor a README */
+    private static function codeAndNotes(): array
+    {
+        $files = array_map(static fn(string $name): string => self::root() . '/' . $name, ['CHANGELOG.md', 'ROADMAP.md', 'NOTICE.md', 'composer.json', 'infection.json5']);
+        foreach (['src', 'tests'] as $folder) {
+            foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(self::root() . '/' . $folder, \FilesystemIterator::SKIP_DOTS)) as $file) {
+                $files[] = (string) $file;
+            }
+        }
+
+        return $files;
     }
 
     /**

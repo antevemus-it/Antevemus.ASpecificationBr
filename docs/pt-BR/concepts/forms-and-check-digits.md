@@ -47,7 +47,7 @@ BrSpec::cpf()->isSatisfiedBy(' 529.982.247-25'); // false (um espaço no início
 | Telefone | Um DDD do plano de numeração; celular (`9` + 8 dígitos) ou fixo (`2` a `5` + 7 dígitos); o código do país `55` quando escrito. | Se a linha existe. |
 | Placa de veículo | O padrão antigo ou o Mercosul. | Se a placa está registrada. |
 | Número de processo do CNJ | Vinte dígitos, o segmento do Judiciário de 1 a 9, os dígitos verificadores (ISO 7064 MOD 97-10). | O tribunal e a origem contra uma tabela. |
-| CNH | Onze dígitos, não uma repetição de um dígito, os dois dígitos verificadores (módulo 11, com o desconto do primeiro sobre o segundo; uma base cujo segundo dígito seria negativo não tem complemento). | Se a habilitação foi emitida ou está válida. |
+| CNH | Onze dígitos, não uma repetição de um dígito, os dois dígitos verificadores (módulo 11, com o desconto do primeiro sobre o segundo). | Se a habilitação foi emitida ou está válida. |
 | PIS/PASEP | Onze dígitos, não zeros, o dígito verificador (módulo 11, pesos 3, 2, 9, 8, 7, 6, 5, 4, 3, 2). | Se o número foi atribuído. |
 | Título de eleitor | Até doze dígitos (os zeros à esquerda do sequencial podem ser desprezados), um sequencial diferente de zero, o código da UF de 01 a 28, os dois dígitos verificadores pelo "Módulo 11" (Resolução TSE 23.659/2021, art. 36; os pesos e a regra de SP e MG de descrições públicas da rotina do TSE). | Se a inscrição existe ou está regular. |
 | RENAVAM | Onze dígitos, não zeros, o dígito verificador (módulo 11). | Se o veículo está registrado. |

@@ -14,9 +14,8 @@ namespace Antevemus\ASpecificationBr\Tests\Support;
  *   code minus 48;
  * - CNJ: the three-step computation of Annex VIII of CNJ Resolution 65/2008 (R1, R2, R3, DD = 98 - R3);
  * - area codes: the range 11..99 minus the codes the numbering plan of Anatel never assigned;
- * - CNH: the complementary weights (2 to 10 for the first digit, 10 down to 2 for the second, eleven minus each
- *   weight of the routine), whose sums are minus the sums of the routine modulo 11, and the discount read from
- *   the first remainder being 1; a base whose second digit would be negative is drawn again;
+ * - CNH: the chained account, the first check digit weighted 2 inside the sum of the second, where the routine
+ *   of src/ has the discount of 2 that abbreviates it (cnhCheckDigits());
  * - PIS/PASEP: the complementary weights 8, 9, 2, 3, 4, 5, 6, 7, 8, 9 (eleven minus each weight of the rule),
  *   whose sum is minus the sum of the rule modulo 11, so the digit is that remainder (10 gives 0);
  * - voter registration number: the complementary weights (9 down to 2 over the sequence, 4, 3 and 2 over the
@@ -158,28 +157,29 @@ final class DocumentGenerator
         return $mercosur ? $letters . mt_rand(0, 9) . self::letters(1) . self::digits(2) : $letters . self::digits(4);
     }
 
-    /** Eleven digits of a CNH registration number, not a repetition, of a base that has a completion. */
+    /** Eleven digits of a CNH registration number, not a repetition. */
     public static function cnh(): string
     {
-        while (true) {
+        do {
             $base = self::digits(9);
-            if (preg_match('/^(\d)\1{8}$/', $base) === 1) {
-                continue;
-            }
+        } while (preg_match('/^(\d)\1{8}$/', $base) === 1);
 
-            // Weighted 2..10 the sum is minus the routine's sum (weights 9..1) modulo 11: a remainder of 1 here
-            // is the routine's remainder 10, which writes 0 and lowers the second digit by 2.
-            $complement = self::weighted($base, [2, 3, 4, 5, 6, 7, 8, 9, 10]) % 11;
-            $first = $complement < 2 ? 0 : 11 - $complement;
-            $discount = $complement === 1 ? 2 : 0;
+        return $base . self::cnhCheckDigits($base);
+    }
 
-            // Weighted 10..2 the sum is minus the routine's sum (weights 1..9) modulo 11.
-            $remainder = (11 - self::weighted($base, [10, 9, 8, 7, 6, 5, 4, 3, 2]) % 11) % 11;
-            $second = $remainder === 10 ? 0 : $remainder - $discount;
-            if ($second >= 0) {
-                return $base . $first . $second;
-            }
-        }
+    /**
+     * The two check digits of nine digits of a CNH, by the chained account: the first over the nine digits
+     * weighted 2 to 10; the second over the nine weighted 3 to 11 and the first digit weighted 2; each is eleven
+     * minus the remainder modulo 11, and 10 and 11 give 0. No discount anywhere: it is what the routine under
+     * test abbreviates.
+     */
+    public static function cnhCheckDigits(string $base): string
+    {
+        $digit = static fn (int $sum): int => $sum % 11 < 2 ? 0 : 11 - $sum % 11;
+        $first = $digit(self::weighted($base, [2, 3, 4, 5, 6, 7, 8, 9, 10]));
+        $second = $digit(self::weighted($base . $first, [3, 4, 5, 6, 7, 8, 9, 10, 11, 2]));
+
+        return $first . $second;
     }
 
     /** Eleven digits of a PIS/PASEP number, not zeros. */

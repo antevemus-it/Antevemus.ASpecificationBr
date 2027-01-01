@@ -47,7 +47,7 @@ BrSpec::cpf()->isSatisfiedBy(' 529.982.247-25'); // false (a leading space)
 | Phone number | An area code of the numbering plan; mobile (`9` + 8 digits) or landline (`2` to `5` + 7 digits); the country code `55` when written. | Whether the line exists. |
 | Vehicle plate | The legacy or the Mercosur pattern. | Whether the plate is registered. |
 | CNJ process number | Twenty digits, the segment of the judiciary from 1 to 9, the check digits (ISO 7064 MOD 97-10). | The court and the origin against a table. |
-| CNH | Eleven digits, not a repetition of one digit, both check digits (modulo 11, with the discount of the first on the second; a base whose second digit would be negative has no completion). | Whether the license was issued or is valid. |
+| CNH | Eleven digits, not a repetition of one digit, both check digits (modulo 11, with the discount of the first on the second). | Whether the license was issued or is valid. |
 | PIS/PASEP | Eleven digits, not zeros, the check digit (modulo 11, weights 3, 2, 9, 8, 7, 6, 5, 4, 3, 2). | Whether the number was assigned. |
 | Voter registration number | Up to twelve digits (the leading zeros of the sequence may be dropped), a sequence other than zero, the state code from 01 to 28, both check digits by "Módulo 11" (TSE Resolution 23.659/2021, art. 36; the weights and the rule of SP and MG from public descriptions of the TSE routine). | Whether the registration exists or is regular. |
 | RENAVAM | Eleven digits, not zeros, the check digit (modulo 11). | Whether the vehicle is registered. |

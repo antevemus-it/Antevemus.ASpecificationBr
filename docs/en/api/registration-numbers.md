@@ -7,11 +7,11 @@ Four registration numbers of up to twelve digits, each with its check digits. On
 The national registration number of a driver's license (CNH, *número do registro nacional*): eleven digits, nine and two security check digits (Contran Resolution 886/2021, which does not publish how they are computed). The number of the printed form (*espelho*) and the RENACH are other numbers.
 
 - **First check digit:** the nine digits weighted 9 down to 1, the remainder modulo 11; a remainder of 10 gives 0 and sets a **discount of 2** on the second digit.
-- **Second check digit:** the nine digits weighted 1 to 9, the remainder modulo 11; a remainder of 10 gives 0, any other gives the remainder minus the discount.
-- When the first remainder is 10 and the second is 0 or 1, the second digit would be negative: such a base has **no valid completion** and is never a CNH (about 1.7% of the bases).
+- **Second check digit:** the nine digits weighted 1 to 9, minus the discount, the remainder modulo 11; a remainder of 10 gives 0. The subtraction goes around the modulo: 0 minus 2 is 9, and 1 minus 2 is 10, written 0.
+- Every base of nine digits has **exactly one** pair of check digits, except the ten bases of a single repeated digit, which have none.
 - A repetition of one digit (`11111111111`) passes the arithmetic and is refused.
 
-No official text publishes this routine: it is the one attributed to Denatran and used by the public validators, followed literally so that a number they accept is accepted here.
+No official text publishes this routine: it is the one attributed to Denatran. The discount abbreviates a longer account, in which the first check digit enters the sum of the second, and the two agree only when the subtraction goes around the modulo. Public validators differ here: one that takes the discount without going around refuses about 1.7% of the numbers, and gives another second digit to 0.8%.
 
 ## `BrSpec::pis(DocumentFormat $format = DocumentFormat::Any): PisSpecification`
 
@@ -48,6 +48,7 @@ use Antevemus\ASpecificationBr\DocumentFormat;
 
 BrSpec::cnh()->isSatisfiedBy('46602254573'); // true
 BrSpec::cnh()->isSatisfiedBy('66742326403'); // true (first remainder 10: the discount applies)
+BrSpec::cnh()->isSatisfiedBy('08657511109'); // true (the discount goes around the modulo)
 BrSpec::cnh()->isSatisfiedBy('11111111111'); // false (a repetition)
 BrSpec::pis()->isSatisfiedBy('824.33543.31-5'); // true
 BrSpec::pis(DocumentFormat::Masked)->isSatisfiedBy('82433543315'); // false

@@ -8,6 +8,7 @@ The Brazilian documents satellite of ASpecification. The core stays free of anyt
 - [x] **1.1.0:** CNH, PIS/PASEP (NIS/NIT), voter registration number (título de eleitor) and RENAVAM, with their check digits; PIX keys as the DICT stores them (`PixKeyKind`).
 - [x] **1.2.0:** `BrSensitiveDataPolicy` and `SensitiveDocument`: the Brazilian documents kept out of the change records of an audited entity of the core (2.20.0), by the name of the column and, for the documents whose check digits make a chance match rare, by the whole value.
 - [x] **1.2.1:** the CI also runs PHP 8.5 and 8.6; the suite passes on both with no change.
+- [x] **1.3.0:** the check digits of the CNH go around the modulo 11 (about 1.7% of the numbers were refused whatever their digits); `BrSensitiveDataPolicy` recognizes a document inside a text and more names of columns, releases a column by its exact name (`withReadable()`) and tells which ones it hides (`hiddenColumns()`).
 
 ## On demand
 
@@ -15,4 +16,4 @@ Not planned; each one comes when a consumer needs it:
 
 - [ ] A reading of a document's parts (the root and the branch of a CNPJ, the court of a process number).
 
-Recognizing a whole value as a document, for an audit trail, is in this package since 1.2.0. Finding these documents inside free text, masking them and recording what was masked is a different job, for a package that would depend on this one.
+Telling whether a value of an audit trail holds a document is in this package since 1.2.0, and since 1.3.0 also when the document stands inside a text: the answer is yes or no, and the whole value is left out. Telling where in the text each document is, masking it and recording what was masked is a different job, for a package that would depend on this one.

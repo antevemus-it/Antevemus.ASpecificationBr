@@ -7,11 +7,11 @@ Quatro números de registro de até doze dígitos, cada um com os seus dígitos 
 O número do registro nacional da Carteira Nacional de Habilitação (CNH): onze dígitos, nove e dois dígitos verificadores de segurança (Resolução Contran 886/2021, que não publica como são calculados). O número do espelho e o RENACH são outros números.
 
 - **Primeiro dígito verificador:** os nove dígitos com pesos de 9 a 1, o resto da divisão por 11; resto 10 dá 0 e cria um **desconto de 2** no segundo dígito.
-- **Segundo dígito verificador:** os nove dígitos com pesos de 1 a 9, o resto da divisão por 11; resto 10 dá 0, qualquer outro dá o resto menos o desconto.
-- Quando o primeiro resto é 10 e o segundo é 0 ou 1, o segundo dígito seria negativo: essa base **não tem complemento válido** e nunca é uma CNH (cerca de 1,7% das bases).
+- **Segundo dígito verificador:** os nove dígitos com pesos de 1 a 9, menos o desconto, o resto da divisão por 11; resto 10 dá 0. A subtração dá a volta no módulo: 0 menos 2 é 9, e 1 menos 2 é 10, escrito 0.
+- Toda base de nove dígitos tem **exatamente um** par de dígitos verificadores, menos as dez bases de um dígito repetido, que não têm nenhum.
 - Uma repetição de um dígito (`11111111111`) passa na aritmética e é recusada.
 
-Nenhum texto oficial publica essa rotina: é a atribuída ao Denatran e usada pelos validadores públicos, seguida ao pé da letra para que um número que eles aceitam seja aceito aqui.
+Nenhum texto oficial publica essa rotina: é a atribuída ao Denatran. O desconto abrevia uma conta mais longa, em que o primeiro dígito verificador entra na soma do segundo, e as duas só concordam quando a subtração dá a volta no módulo. Os validadores públicos divergem aqui: o que tira o desconto sem dar a volta recusa cerca de 1,7% dos números, e dá outro segundo dígito a 0,8%.
 
 ## `BrSpec::pis(DocumentFormat $format = DocumentFormat::Any): PisSpecification`
 
@@ -48,6 +48,7 @@ use Antevemus\ASpecificationBr\DocumentFormat;
 
 BrSpec::cnh()->isSatisfiedBy('46602254573'); // true
 BrSpec::cnh()->isSatisfiedBy('66742326403'); // true (primeiro resto 10: o desconto se aplica)
+BrSpec::cnh()->isSatisfiedBy('08657511109'); // true (o desconto dá a volta no módulo)
 BrSpec::cnh()->isSatisfiedBy('11111111111'); // false (uma repetição)
 BrSpec::pis()->isSatisfiedBy('824.33543.31-5'); // true
 BrSpec::pis(DocumentFormat::Masked)->isSatisfiedBy('82433543315'); // false

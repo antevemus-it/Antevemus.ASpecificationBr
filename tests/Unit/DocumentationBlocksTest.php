@@ -37,9 +37,10 @@ final class DocumentationBlocksTest extends TestCase
         'taxpayer-ids' => 7,
         'address-and-phone' => 8,
         'vehicle-and-court' => 5,
-        'registration-numbers' => 10,
+        'registration-numbers' => 11,
         'pix-keys' => 9,
-        'sensitive-data' => 8,
+        'sensitive-data' => 11,
+        'hidden-columns' => 2,
     ];
 
     /** The page of docs/<language> that hosts each tested block. */
@@ -54,6 +55,7 @@ final class DocumentationBlocksTest extends TestCase
         'registration-numbers' => 'api/registration-numbers',
         'pix-keys' => 'api/pix-keys',
         'sensitive-data' => 'api/sensitive-data',
+        'hidden-columns' => 'api/sensitive-data',
     ];
 
     /** The README of each language: its only block is the Quick Start, run here too. */

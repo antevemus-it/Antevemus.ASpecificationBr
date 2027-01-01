@@ -70,6 +70,24 @@ final class RegistrationAndPixPropertyTest extends TestCase
         }
     }
 
+    /** A CNH is refused for the digits the chained account does not give, whatever the class of the base. */
+    #[DataProvider('seeds')]
+    public function testEveryBaseOfACnhIsAcceptedWithTheDigitsOfTheChainedAccountOnly(int $seed): void
+    {
+        mt_srand($seed);
+        for ($i = 0; $i < self::ITERATIONS; $i++) {
+            $base = DocumentGenerator::digits(9);
+            if (preg_match('/^(\d)\1{8}$/', $base) === 1) {
+                continue;
+            }
+            $expected = DocumentGenerator::cnhCheckDigits($base);
+            for ($pair = 0; $pair <= 99; $pair++) {
+                $digits = sprintf('%02d', $pair);
+                self::assertSame($digits === $expected, (new CnhSpecification())->isSatisfiedBy($base . $digits), "seed {$seed}, iteration {$i}: {$base}{$digits}");
+            }
+        }
+    }
+
     #[DataProvider('seeds')]
     public function testChangingOneCheckDigitIsAlwaysRefused(int $seed): void
     {

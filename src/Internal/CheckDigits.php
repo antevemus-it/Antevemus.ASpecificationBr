@@ -19,7 +19,7 @@ namespace Antevemus\ASpecificationBr\Internal;
  *
  * @internal Not part of the public API; the specifications are.
  *
- * @version    1.1.0
+ * @version    1.3.0
  * @package    Antevemus\ASpecificationBr
  * @subpackage Internal
  * @author     Heliton Junior (CTO) - <contato@antevemus.com.br>
@@ -132,15 +132,17 @@ final class CheckDigits
      *
      * Contran Resolution 886/2021 (art. 4, I) defines the number only as nine characters and two security check
      * digits; no official text publishes how the check digits are computed. The routine here is the one
-     * attributed to Denatran and used by the public validators, followed literally so that a number they
-     * accept is accepted here:
+     * attributed to Denatran, read as an account modulo 11 from the start to the end:
      *
      *     dsc = 0
-     *     v = sum of d[i] * (9 - i), i = 0..8;  dv1 = v % 11;  if dv1 >= 10 then dv1 = 0 and dsc = 2
-     *     v = sum of d[i] * (1 + i), i = 0..8;  x = v % 11;   dv2 = x >= 10 ? 0 : x - dsc
+     *     v = sum of d[i] * (9 - i), i = 0..8;  dv1 = v % 11;  if dv1 = 10 then dv1 = 0 and dsc = 2
+     *     v = sum of d[i] * (1 + i), i = 0..8;  dv2 = (v - dsc) % 11 (never negative);  10 is written 0
      *
-     * When the first remainder is 10 and the second is 0 or 1, x - dsc is negative: such a base has no valid
-     * completion and is never a CNH. A repetition of one digit passes the arithmetic and is refused.
+     * The discount of 2 abbreviates the chained account, in which the first check digit enters the sum of the
+     * second (the nine digits weighted 3 to 11 and the first check digit weighted 2, eleven minus the
+     * remainder). The two agree only when the subtraction goes around the modulo: 0 - 2 is 9 and 1 - 2 is 10.
+     * Every base has exactly one pair of check digits, except the ten of a single repeated digit: theirs would
+     * be a repetition, which passes the arithmetic and is refused.
      *
      * @param string $value Eleven characters
      * @return bool True when both check digits are right
@@ -164,8 +166,8 @@ final class CheckDigits
             $first = 0;
             $discount = 2; // the adjustment the first digit passes on to the second
         }
-        $second %= 11;
-        $second = $second === 10 ? 0 : $second - $discount; // negative: no digit completes the base
+        $second = ($second + 11 - $discount) % 11; // plus 11: the subtraction goes around the modulo
+        $second = $second === 10 ? 0 : $second;
 
         return (int) $value[9] === $first && (int) $value[10] === $second;
     }

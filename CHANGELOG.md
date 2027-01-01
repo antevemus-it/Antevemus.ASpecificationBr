@@ -2,7 +2,34 @@
 
 All notable changes to this package are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package follows [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.3.0] - 2026-12-31
+
+The check digits of the CNH, and the reach of `BrSensitiveDataPolicy`. Two things to do before updating, in "Upgrading": look for the stored CNH numbers that end in `00` and are now refused, and compare the hidden columns with what you expect to read.
+
+### Fixed
+
+- `CnhSpecification` refused about 1.7% of the numbers whatever their check digits, and about 0.8% with the right ones (accepting them with others): the discount of 2 was taken without going around the modulo 11. Every base of nine digits, except the ten of a single repeated digit, now has exactly one pair of check digits, the one of the chained account. **Answers that change:** a base whose first remainder is 10 and whose second is 0, 1 or 10 (3 in 121). A number of the last group accepted before (it ends in `00`) is now refused, and the right one (`08`) is accepted: look for them before validating stored numbers again.
+- `BrSensitiveDataPolicy` recognizes a document wherever it stands in a text, and not only when it is the whole value; in the writings people use (groups apart by spaces, hyphens, dots, slashes or dashes, the voter registration number in groups of four); in a JSON as `json_encode()` writes it; and as what a numeric or a padded column gives back (an integer, zeros after the point, up to two leading zeros lost, spaces at the end). A text or a name the search cannot read is hidden.
+- `BrSensitiveDataPolicy` recognizes the names it missed: glued (`nrtelefone`, `cpfcnpj`, `chavepix`, `pispasep`, `RENAVAMveiculo`), with a connector or an accent (`titulo_de_eleitor`, `título_eleitor`), `WhatsApp` as two words, plurals, and new ones (`cel`, `whats`, `zap`, `wpp`, `fax`, `driver_license`, `inscricao_eleitoral`). The page "Sensitive data in an audit trail" lists every name.
+- `pis` and `pasep` beside a word of the tax (`aliquota_pis`, `valor_pis`, `pis_cofins`) are the tax, unless the name also has a word of a person or of a number (`numero_pis_base`): these columns are no longer hidden.
+
+### Added
+
+- `BrSensitiveDataPolicy::withReadable()` releases a column by its exact name, or by the name of its property: `whatsapp_optin` is a consent, not a phone number.
+- `BrSensitiveDataPolicy::hiddenColumns()` tells which columns of an entity are hidden by their name, before anything is written.
+
+### Upgrading
+
+- **Some CNH numbers change their answer.** About 0.8% of the numbers accepted before are now refused. They all end in `00`, and the right check digits are `08`; most of the numbers that end in `00` are right and stay accepted (about 3 in 4). Look for the ones refused before validating stored numbers again.
+- **The records already written are not changed.** A trail written by 1.2.x may hold documents the policy did not recognize: read it, and pass the name of each column to `isSensitiveName()` and each old and new value to `isSensitiveValue()`.
+- **More columns are hidden by their name.** Compare `hiddenColumns()` with what you expect to read in the trail, and release the ones that hold no document.
+- **Some columns are no longer hidden:** the ones named after the PIS tax. If one of them holds the PIS of a person, declare it with `#[Audited(sensitive: [...])]`.
+- **More values are hidden by chance,** and `hiddenColumns()` does not tell them: about 2 in 100 numbers of nine to eleven digits (in 1.2.x, none stored as an integer), and a text with twenty of them about 1 time in 3. The page has the table.
+- **The whole text of a changed column is read at each write:** a few microseconds for a short text, up to half a second for 1 MB of numbers, a second when it has backslashes.
+
+### Quality
+
+- Suite: 887 tests (586 in 1.2.1), on PHP 8.2, 8.3, 8.4, 8.5 and 8.6 with SQLite, and on PHP 8.4 with PostgreSQL, MySQL and MariaDB too. Mutation testing over the whole `src/`: 829 mutants, 21 escaped, all equivalent; MSI 97.46%.
 
 ## [1.2.1] - 2026-12-20
 

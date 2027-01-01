@@ -1,9 +1,15 @@
-// Mutation testing of antevemus/aspecification-br (1.2.0): the whole src/. Runs in the Quality workflow
+// Mutation testing of antevemus/aspecification-br (1.3.0): the whole src/. Runs in the Quality workflow
 // (.github/workflows/quality.yml, on every push to main) with a coverage driver (pcov); locally:
 //
 //   XDEBUG_MODE=off vendor/bin/infection --threads=max --only-covering-test-cases \
 //       --initial-tests-php-options="-d pcov.enabled=1 -d pcov.directory=$PWD/src"
 //
+// Measured on 2026-12-31 (1.3.0 against ASpecification 2.21.0, PHP 8.4 with pcov, 6 threads): 829 mutants, 806
+// killed, 2 timed out, 21 escaped, MSI 97.46%: the fourteen equivalents of 1.1.0 below; a true found by isset()
+// in BrSensitiveDataPolicy; and six of DocumentFinder (ceil() and round() of a number that is whole, the keys of
+// the replacements, an offset of two where the second character never starts a document, the D flag after \s*,
+// and the length 11 tried as a CNPJ: a CPF of eleven digits was already found in the text). The minimum scores
+// stay at 96.
 // Measured on 2026-12-10 (1.2.0 against ASpecification 2.20.0, Infection with pcov, 6 threads): 653 mutants, 636
 // killed, 17 escaped, MSI 97.40%: the fourteen equivalents of 1.1.0 below and three of BrSensitiveDataPolicy: two `= true` under isset() (a false stored there is found
 // the same) and the (string) cast of its preg_replace(). The minimum scores stay at 96.
