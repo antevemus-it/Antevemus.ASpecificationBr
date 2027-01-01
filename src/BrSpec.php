@@ -22,10 +22,10 @@ use Antevemus\ASpecificationBr\Specifications\VoterIdSpecification;
  *
  * Each method returns a leaf specification of the core's algebra: it composes with `and`, `or` and `not`,
  * goes under `Spec::property()`, takes `because()` and `withCode()`, and is evaluated in memory (a SQL
- * repository falls back to memory for a leaf it cannot translate). `register()` gives a codec the names this
- * package writes as `t`, so a rule stored as JSON keeps them.
+ * repository refuses it in a query, unless `withInMemoryFallback()` was called). `register()` gives a codec the
+ * names this package writes as `t`, so a rule stored as JSON keeps them.
  *
- * @version    1.1.0
+ * @version    1.3.1
  * @package    Antevemus\ASpecificationBr
  * @author     Heliton Junior (CTO) - <contato@antevemus.com.br>
  * @copyright  Copyright (c) 2026 Antevemus Soluções Inovadoras em TI Ltda.

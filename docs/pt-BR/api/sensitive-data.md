@@ -2,9 +2,15 @@
 
 ## `new BrSensitiveDataPolicy(SensitiveDocument ...$documents)`
 
-Desde a 1.2.0, com `antevemus/aspecification` 2.20.0 ou posterior. Uma entidade marcada com `#[Audited]` registra cada escrita numa trilha: a operação e cada coluna antes e depois. O núcleo já deixa senhas, segredos e tokens de fora pelo nome; ele não conhece documento brasileiro. Esta política acrescenta os documentos: uma coluna que guarda um documento é registrada como alterada, com `RedactedValue` no lugar dos valores, então a trilha diz quem trocou o CPF de um cliente e quando, nunca o CPF.
+Desde a 1.2.0, com `antevemus/aspecification` 2.20.0 ou posterior. Uma entidade marcada com `#[Audited]` registra cada escrita numa trilha: a operação e cada coluna antes e depois. O núcleo já deixa senhas, segredos e tokens de fora pelo nome; ele não conhece documento brasileiro. Esta política acrescenta os documentos: uma coluna que guarda um documento é registrada como alterada, com `RedactedValue` no lugar dos valores, então a trilha diz quem trocou o CPF de um cliente e quando, sem o CPF.
 
 Dê a política ao repositório da entidade auditada: `PdoRepository::forEntity($pdo, Client::class)->withAuditTrail($trail)->withSensitiveData(new BrSensitiveDataPolicy())`. Os mesmos registros chegam aos ouvintes do `onChange()`.
+
+**A política cobre as colunas, e três coisas ficam fora dela:**
+
+- **A chave da linha** está em todo registro: não use o documento como chave de uma entidade auditada.
+- **Quem escreveu** vem do `actor()` do seu `IAuditActorProvider`: quando o login é o CPF, responda o id do usuário.
+- **O contexto** (`context()`) é gravado como você o devolve: não ponha um documento nele.
 
 <!-- tested: sensitive-data -->
 ```php
@@ -54,7 +60,7 @@ A coluna e a propriedade são cortadas em palavras (sublinhado, hífen, ponto, d
 - **Maiúsculas coladas a minúsculas** são lidas de dois jeitos, e um basta: `PIScliente` é `PIS cliente`, e por isso `PIStatus` é `PIS tatus`, e também fica escondida. `Unit` é sempre uma palavra: `VLUnit` é legível.
 - **PIS também é um tributo.** Ao lado de uma destas palavras, no singular ou no plural, `pis` e `pasep` são o tributo, e a coluna continua legível: `aliquota`, `aliq`, `valor`, `vlr`, `vl`, `base`, `bc`, `cst`, `percentual`, `percentuais`, `perc`, `taxa`, `total`, `totais`, `retido`, `retida`, `retencao`, `retencoes`, `recolher`, `recuperar`, `credito`, `debito`, `imposto`, `tributo`, `cofins`, `icms`, `ipi`, `iss`, `csll`, `irpj`, `irrf`, `tax`, `rate`, `amount`. A não ser que o nome também tenha uma palavra de pessoa ou de número: `numero`, `num`, `nro`, `nr`, `id`, `inscricao`, `number`, `pessoa`, `cliente`, `titular`, `trabalhador`, `funcionario`, `colaborador`, `empregado`, `segurado`, `beneficiario`, `contribuinte`, `prestador`, `responsavel`, `socio`, `dependente`, `usuario`, `paciente`, `aluno`, `person`, `client`, `customer`, `user`, `worker`, `employee`. Assim, `aliquota_pis` é legível e `numero_pis_base` fica escondida. Uma coluna com o PIS de uma pessoa sob um nome do tributo (`valor_pis`) não é reconhecida: declare-a com `#[Audited(sensitive: [...])]`.
 
-O nome não separa um telefone do consentimento para usá-lo: `whatsapp_optin`, `pix_ativo`, `is_mobile`, `cnh_validade`, `whats_new` e `vPIS` também ficam escondidas, e a trilha não guarda nem o valor antigo nem o novo. Pergunte com `hiddenColumns()` antes de gravar o primeiro registro, e libere com `withReadable()` as colunas que não guardam documento, pelo nome exato da coluna ou da propriedade:
+O nome não separa um telefone do consentimento para usá-lo: `whatsapp_optin`, `pix_ativo`, `is_mobile`, `cnh_validade`, `whats_new` e `vPIS` também ficam escondidas, e a trilha não guarda nem o valor antigo nem o novo. Pergunte com `hiddenColumns()` antes de gravar o primeiro registro, e libere com `withReadable()` as colunas que não guardam documento, pelo nome exato da coluna ou da propriedade (os dois desde a 1.3.0):
 
 <!-- tested: hidden-columns -->
 ```php
@@ -133,6 +139,6 @@ O que não é reconhecido pelo valor; dê a essas colunas um nome da lista, ou d
 
 Data com separadores, valor abaixo de cem milhões com até três casas decimais ou escrito como no Brasil (`R$ 123.456.789,25`), CEP e telefone com máscara não ficam escondidos.
 
-**Custo.** Um texto curto leva alguns microssegundos. O tempo acompanha o tamanho do texto: 1 MB leva de 40 ms (prosa) a meio segundo (só números). A memória não acompanha. Um texto com contrabarras é lido duas vezes: até um segundo para 1 MB, e até três vezes o tamanho dele em memória.
+**Custo.** Um texto curto leva alguns microssegundos. O tempo acompanha o tamanho do texto: 1 MB leva de 40 ms (prosa) a meio segundo (só números). A memória não acompanha. Um texto com contrabarras é lido duas vezes: até dois segundos para 1 MB, e até três vezes o tamanho dele em memória.
 
 **Registros gravados antes** de a política ser ligada, ou por uma versão anterior, continuam com o que têm: a política age na gravação. Para achá-los, leia a trilha e passe o nome de cada coluna ao `isSensitiveName()` e cada valor antigo e novo ao `isSensitiveValue()`: telefone, chave PIX e PIS sem separação só são reconhecidos pelo nome.

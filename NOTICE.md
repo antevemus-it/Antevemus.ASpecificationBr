@@ -89,6 +89,7 @@ descriptions say so below), not by porting any implementation:
 5. THIRD-PARTY COMPONENTS & LICENSES
 -------------------------------------------------------------------------------
 
-Runtime: antevemus/aspecification (MIT, by the same author). Development only:
+Runtime: antevemus/aspecification, which brings antevemus/adeep-property-access
+(both MIT, by the same author). Development only:
 phpunit/phpunit (BSD-3-Clause) and infection/infection (BSD-3-Clause), with
 their own dependencies; none of them is distributed with the package.

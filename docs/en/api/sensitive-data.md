@@ -2,9 +2,15 @@
 
 ## `new BrSensitiveDataPolicy(SensitiveDocument ...$documents)`
 
-Since 1.2.0, with `antevemus/aspecification` 2.20.0 or later. An entity marked `#[Audited]` records every write to a trail: the operation and each column before and after. The core already keeps passwords, secrets and tokens out of it by their names; it knows no Brazilian document. This policy adds them: a column that holds a document is recorded as changed, with `RedactedValue` in place of its values, so the trail tells who changed the CPF of a client and when, never the CPF.
+Since 1.2.0, with `antevemus/aspecification` 2.20.0 or later. An entity marked `#[Audited]` records every write to a trail: the operation and each column before and after. The core already keeps passwords, secrets and tokens out of it by their names; it knows no Brazilian document. This policy adds them: a column that holds a document is recorded as changed, with `RedactedValue` in place of its values, so the trail tells who changed the CPF of a client and when, without the CPF.
 
 Give it to the repository of the audited entity: `PdoRepository::forEntity($pdo, Client::class)->withAuditTrail($trail)->withSensitiveData(new BrSensitiveDataPolicy())`. The same records reach the `onChange()` listeners.
+
+**The policy covers the columns, and three things stay out of it:**
+
+- **The key of the row** is in every record: do not use the document as the key of an audited entity.
+- **Who wrote** comes from the `actor()` of your `IAuditActorProvider`: when the login is the CPF, answer the id of the user.
+- **The context** (`context()`) is written as you give it: put no document in it.
 
 <!-- tested: sensitive-data -->
 ```php
@@ -54,7 +60,7 @@ The column and the property are cut into words (underscores, hyphens, dots, digi
 - **Capitals glued to small letters** are read two ways, and one is enough: `PIScliente` is `PIS cliente`, and so `PIStatus` is `PIS tatus`, and hidden too. `Unit` is always a word: `VLUnit` is readable.
 - **PIS is also a tax.** Beside one of these words, in the singular or in the plural, `pis` and `pasep` are the tax, and the column stays readable: `aliquota`, `aliq`, `valor`, `vlr`, `vl`, `base`, `bc`, `cst`, `percentual`, `percentuais`, `perc`, `taxa`, `total`, `totais`, `retido`, `retida`, `retencao`, `retencoes`, `recolher`, `recuperar`, `credito`, `debito`, `imposto`, `tributo`, `cofins`, `icms`, `ipi`, `iss`, `csll`, `irpj`, `irrf`, `tax`, `rate`, `amount`. Unless the name also has a word of a person or of a number: `numero`, `num`, `nro`, `nr`, `id`, `inscricao`, `number`, `pessoa`, `cliente`, `titular`, `trabalhador`, `funcionario`, `colaborador`, `empregado`, `segurado`, `beneficiario`, `contribuinte`, `prestador`, `responsavel`, `socio`, `dependente`, `usuario`, `paciente`, `aluno`, `person`, `client`, `customer`, `user`, `worker`, `employee`. So `aliquota_pis` is readable and `numero_pis_base` is hidden. A column with the PIS of a person under a name of the tax (`valor_pis`) is not recognized: declare it with `#[Audited(sensitive: [...])]`.
 
-The name does not tell a phone number from a consent to call it: `whatsapp_optin`, `pix_ativo`, `is_mobile`, `cnh_validade`, `whats_new` and `vPIS` are hidden too, and the trail keeps neither their old value nor the new one. Ask with `hiddenColumns()` before the first record is written, and release with `withReadable()` the columns that hold no document, by the exact name of the column or of the property:
+The name does not tell a phone number from a consent to call it: `whatsapp_optin`, `pix_ativo`, `is_mobile`, `cnh_validade`, `whats_new` and `vPIS` are hidden too, and the trail keeps neither their old value nor the new one. Ask with `hiddenColumns()` before the first record is written, and release with `withReadable()` the columns that hold no document, by the exact name of the column or of the property (both since 1.3.0):
 
 <!-- tested: hidden-columns -->
 ```php
@@ -133,6 +139,6 @@ Not recognized by the value, so give these columns a name of the list, or declar
 
 A date with separators, an amount below a hundred million with up to three decimal places or written as in Brazil (`R$ 123.456.789,25`), a CEP and a masked phone number are not hidden.
 
-**Cost.** A short text takes a few microseconds. The time follows the size of the text: 1 MB takes from 40 ms (prose) to half a second (nothing but numbers). The memory does not follow it. A text with backslashes is read twice: up to a second for 1 MB, and up to three times its size in memory.
+**Cost.** A short text takes a few microseconds. The time follows the size of the text: 1 MB takes from 40 ms (prose) to half a second (nothing but numbers). The memory does not follow it. A text with backslashes is read twice: up to two seconds for 1 MB, and up to three times its size in memory.
 
 **Records written before** the policy was given, or by an earlier version, keep what they have: the policy acts when a record is written. To find them, read the trail and pass the name of each column to `isSensitiveName()` and each old and new value to `isSensitiveValue()`: a phone number, a PIX key and a bare PIS are recognized by the name only.

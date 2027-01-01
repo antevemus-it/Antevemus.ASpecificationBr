@@ -9,6 +9,7 @@ The Brazilian documents satellite of ASpecification. The core stays free of anyt
 - [x] **1.2.0:** `BrSensitiveDataPolicy` and `SensitiveDocument`: the Brazilian documents kept out of the change records of an audited entity of the core (2.20.0), by the name of the column and, for the documents whose check digits make a chance match rare, by the whole value.
 - [x] **1.2.1:** the CI also runs PHP 8.5 and 8.6; the suite passes on both with no change.
 - [x] **1.3.0:** the check digits of the CNH go around the modulo 11 (about 1.7% of the numbers were refused whatever their digits); `BrSensitiveDataPolicy` recognizes a document inside a text and more names of columns, releases a column by its exact name (`withReadable()`) and tells which ones it hides (`hiddenColumns()`).
+- [x] **1.3.1:** documentation only: what the policy and the secrecy of the failures do not cover, and the query with a leaf of this package, which the core refuses.
 
 ## On demand
 

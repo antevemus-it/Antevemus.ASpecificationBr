@@ -1,7 +1,7 @@
 name: Quality
 
-# Mutation testing with Infection over the whole src/, with the minimum scores of infection.json5 (measured
-# locally for 1.1.0, set one point below).
+# Mutation testing with Infection over the whole src/, with the minimum scores of infection.json5 (one point
+# below the last measure, which that file tells).
 on:
   push:
     branches: [main]

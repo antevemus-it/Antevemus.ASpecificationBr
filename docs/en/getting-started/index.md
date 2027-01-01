@@ -8,7 +8,7 @@ Install via Composer:
 composer require antevemus/aspecification-br
 ```
 
-Requirements: PHP 8.2 or later. Installed with it: [`antevemus/aspecification`](https://github.com/antevemus-it/Antevemus.ASpecification) `^2.13` (the core, from the same author). No PHP extension is required and nothing else is installed.
+Requirements: PHP 8.2 or later, with the extensions `json` and `mbstring`, which the core asks for. Installed with it: [`antevemus/aspecification`](https://github.com/antevemus-it/Antevemus.ASpecification) `^2.20` (the core, from the same author), which brings [`antevemus/adeep-property-access`](https://github.com/antevemus-it/Antevemus.ADeepPropertyAccess). This package asks for nothing else.
 
 What it is for: checking that a value **is written as** a Brazilian document and that its check digits are right, inside the core's algebra. It does not ask any registry whether the document exists or is active: that is a question for the Receita Federal, the postal service, the vehicle registry or the court.
 

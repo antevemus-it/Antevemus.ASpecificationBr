@@ -2,6 +2,22 @@
 
 All notable changes to this package are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package follows [Semantic Versioning](https://semver.org/).
 
+## [1.3.1] - 2027-01-01
+
+Documentation only: every page was read again against the published code, and the ones below were wrong. No behaviour changes: in `src/`, one comment.
+
+### Documentation
+
+- **The policy covers the columns, and a document still reaches the trail by three other ways:** the key of the row, the actor and the context of the record are written as they are. The page "Sensitive data in an audit trail" said that the trail never tells the CPF. **If one of the three holds a document in your project, the records already written have it in clear.** A test now shows the three.
+- **A failure of `#[AssertSpec]` or `#[ValidateRule]` of the core carries the refused value** in `metadata['actual']`, also with a specification of this package. The page on the secrecy of the failures now says so, with a test.
+- **A query to the database with a leaf of this package is refused, not evaluated in memory.** The page "Forms, Check Digits and Secrecy" said that the repository of the core falls back to memory. It throws `NonTranslatableSpecificationException`, unless `withInMemoryFallback()` is called, and then it reads the whole table. A test now runs both cases. The comment of `BrSpec` said the same, and was corrected.
+- **The requirements are the ones of `composer.json`.** Getting started said `antevemus/aspecification` `^2.13`, no extension and nothing else installed. Since 1.2.0 it is `^2.20`; the core asks for the extensions `json` and `mbstring`, and brings `antevemus/adeep-property-access`.
+- The page "Sensitive data in an audit trail" says that `hiddenColumns()` and `withReadable()` are from 1.3.0, the home no longer announces a PHPUnit report that the page Tests does not have, and `tests/README.md` names every test class. A text of 1 MB with backslashes takes up to two seconds, not one, and the page Tests says that the tests are in the repository only, and on which events the CI runs.
+
+### Quality
+
+- Suite: 891 tests (887 in 1.3.0).
+
 ## [1.3.0] - 2026-12-31
 
 The check digits of the CNH, and the reach of `BrSensitiveDataPolicy`. Two things to do before updating, in "Upgrading": look for the stored CNH numbers that end in `00` and are now refused, and compare the hidden columns with what you expect to read.

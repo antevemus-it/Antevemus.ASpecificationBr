@@ -8,7 +8,7 @@ Instale pelo Composer:
 composer require antevemus/aspecification-br
 ```
 
-Requisitos: PHP 8.2 ou mais novo. Instalado junto: [`antevemus/aspecification`](https://github.com/antevemus-it/Antevemus.ASpecification) `^2.13` (o núcleo, do mesmo autor). Nenhuma extensão do PHP é exigida e nada mais é instalado.
+Requisitos: PHP 8.2 ou mais novo, com as extensões `json` e `mbstring`, que o núcleo exige. Instalado junto: [`antevemus/aspecification`](https://github.com/antevemus-it/Antevemus.ASpecification) `^2.20` (o núcleo, do mesmo autor), que traz o [`antevemus/adeep-property-access`](https://github.com/antevemus-it/Antevemus.ADeepPropertyAccess). Este pacote não pede mais nada.
 
 Para que serve: conferir que um valor **está escrito como** um documento brasileiro e que os dígitos verificadores estão certos, dentro da álgebra do núcleo. Ele não pergunta a nenhum cadastro se o documento existe ou está ativo: isso é com a Receita Federal, os Correios, o Detran ou o tribunal.
 

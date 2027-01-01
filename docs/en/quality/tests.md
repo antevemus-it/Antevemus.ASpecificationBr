@@ -1,6 +1,6 @@
 # Tests
 
-The suite runs with PHPUnit in three groups, `Unit`, `Property` and `Integration`, in the CI of every push on PHP 8.2, 8.3, 8.4, 8.5 and 8.6:
+The suite runs with PHPUnit in three groups, `Unit`, `Property` and `Integration`, in the CI of every push to `main` and of every pull request, on PHP 8.2, 8.3, 8.4, 8.5 and 8.6. The tests are in the repository, not in the package Composer installs: clone it to run them.
 
 ```bash
 vendor/bin/phpunit
@@ -14,6 +14,8 @@ vendor/bin/phpunit
 - **A document inside a text:** each document `BrSensitiveDataPolicy` recognizes by its value, in every writing its page lists, in 19 places of a text (alone, glued to a label, beside other numbers, in a text that is not UTF-8), at the end of 1 MB of text, in a JSON written by `json_encode()` and in a JSON inside another, with three separators between two groups and not with four, and as what a numeric or a padded column gives back; and how many ordinary numbers and texts are hidden by chance, over 20 000 of each kind the page has a rate for.
 - **The names:** the table of the page, in both languages, against the lists of `BrSensitiveDataPolicy`, and each name inside a word, in the plural, after each prefix, with each connector and in capitals glued to the next word.
 - **The databases:** the same documents written to each column type and read through the driver, in SQLite, and in PostgreSQL, MySQL and MariaDB when `ASPEC_PDO_PGSQL_DSN`, `ASPEC_PDO_MYSQL_DSN` and `ASPEC_PDO_MARIADB_DSN` are set (the CI runs SQLite only).
+- **A query:** a repository of the core refuses a leaf of this package in a query, and answers it from memory when `withInMemoryFallback()` was called.
+- **The limits of the secrecy:** the key, the actor and the context of a change record are written as given, and a failure of `#[AssertSpec]` carries the refused value, as the pages say.
 - **A guard over a pool** that holds every concrete class of `src/Specifications` with every option (a new class left out fails it): every one has a name in `BrSpec::TYPES`, survives the round trip through the codec with its options, and never repeats the candidate in a failure message, a failure code or its serialized form.
 - **The documentation:** every PHP block of `docs/en` and `docs/pt-BR`, and the Quick Start of each README, runs with the answers written in its comments; both languages carry the same code and the same files.
 
@@ -21,4 +23,4 @@ vendor/bin/phpunit
 
 Infection runs over the whole `src/` in the Quality workflow, on every push to `main`, with minimum scores one point below the last measure. Measured for 1.3.0: 829 mutants, 806 killed, 2 timed out, 21 escaped, all equivalent (14 of those below, still in the code; a `true` found by `isset()` in `BrSensitiveDataPolicy`; and six of the search in a text: two ways of rounding a number that is whole, the keys of an array of replacements, a step of two characters where the second never starts a document, an end of line already covered by the spaces before it, and a CNPJ length no CPF reaches); MSI 97.46%, mutation code coverage 100%. Measured for 1.2.0: 653 mutants, 636 killed, 17 escaped, all equivalent (the 14 casts and repetition checks of 1.1.0 below, and three of `BrSensitiveDataPolicy`: a `true` stored under `isset()`, where `false` is found the same, and the cast of a `preg_replace()` that cannot fail); MSI 97.40%, mutation code coverage 100%. Measured for 1.1.0: 592 mutants, 578 killed, 14 escaped, all equivalent (casts that PHP performs the same way without them, and repetition checks that read `$value[1]` where they read `$value[0]`, equal only when every character is the same); MSI 97.64%, mutation code coverage 100%. For 1.0.0 it was 328 mutants, 321 killed, 7 escaped; MSI 97.87%.
 
-The suite has 887 tests (586 in 1.2.0, 541 in 1.1.0, 250 in 1.0.0); since 1.2.0 it also writes audited entities to an SQLite trail through the core and checks that no document reaches the table.
+The suite has 891 tests (887 in 1.3.0, 586 in 1.2.0, 541 in 1.1.0, 250 in 1.0.0); since 1.2.0 it also writes audited entities to an SQLite trail through the core and checks that no document reaches the table.

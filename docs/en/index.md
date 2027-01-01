@@ -26,7 +26,7 @@ The official documentation of the package, one page per topic. The same pages ex
 
 ### Quality
 
-- [Tests](quality/tests.md): The PHPUnit report, the properties over generated documents and the mutation testing.
+- [Tests](quality/tests.md): The suite, the properties over generated documents and the mutation testing.
 
 ### Project
 

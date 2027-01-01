@@ -1,6 +1,8 @@
 # Forms, Check Digits and Secrecy
 
-Every specification of this package is a **leaf** of the core's algebra: it answers `isSatisfiedBy()` and `evaluate()`, composes with `and`, `or` and `not`, goes under `Spec::property()`, and takes `because()` and `withCode()`. A SQL repository of the core falls back to memory for a leaf it cannot translate, and these leaves are always evaluated in memory.
+Every specification of this package is a **leaf** of the core's algebra: it answers `isSatisfiedBy()` and `evaluate()`, composes with `and`, `or` and `not`, goes under `Spec::property()`, and takes `because()` and `withCode()`.
+
+**In a query to the database.** No leaf of this package has a translation to SQL, and the repository of the core refuses what it cannot translate: `findAll()`, `findPage()` and `count()` over `Spec::property('document', BrSpec::cpf())` throw `NonTranslatableSpecificationException`. Validate the document before it is stored, and query by the stored value (`Spec::property('document', Spec::equalTo($cpf))`). To look for wrong documents already stored, `withInMemoryFallback()` makes the repository read the whole table and evaluate the rule in PHP: keep it for small tables and for jobs that run once.
 
 ## The candidate
 
@@ -58,6 +60,8 @@ A check digit catches a mistyped digit; it does not prove the document belongs t
 ## Secrecy of the failures
 
 A document is personal data. No failure message, failure code, exception or serialized form of this package repeats the value under evaluation; the default message names only the kind of document, and `because()` and `withCode()` replace it as anywhere in the core.
+
+**The attributes of the core are another matter:** a failure of `#[AssertSpec]` or `#[ValidateRule]` carries the refused value in `metadata['actual']`, also when the specification is one of these. Remove it before you log the failure or send it in a response.
 
 <!-- tested: secrecy -->
 ```php

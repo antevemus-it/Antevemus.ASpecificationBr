@@ -1,6 +1,8 @@
 # Formas, dígitos verificadores e sigilo
 
-Toda especificação deste pacote é uma **folha** da álgebra do núcleo: responde `isSatisfiedBy()` e `evaluate()`, compõe com `and`, `or` e `not`, entra em `Spec::property()` e aceita `because()` e `withCode()`. Um repositório SQL do núcleo avalia em memória a folha que não sabe traduzir, e estas folhas são sempre avaliadas em memória.
+Toda especificação deste pacote é uma **folha** da álgebra do núcleo: responde `isSatisfiedBy()` e `evaluate()`, compõe com `and`, `or` e `not`, entra em `Spec::property()` e aceita `because()` e `withCode()`.
+
+**Numa consulta ao banco.** Nenhuma folha deste pacote tem tradução para SQL, e o repositório do núcleo recusa o que não sabe traduzir: `findAll()`, `findPage()` e `count()` com `Spec::property('document', BrSpec::cpf())` lançam `NonTranslatableSpecificationException`. Valide o documento antes de gravar, e consulte pelo valor gravado (`Spec::property('document', Spec::equalTo($cpf))`). Para procurar documento errado já gravado, o `withInMemoryFallback()` faz o repositório ler a tabela inteira e avaliar a regra em PHP: use em tabela pequena e em rotina que roda uma vez.
 
 ## O candidato
 
@@ -58,6 +60,8 @@ Um dígito verificador pega um dígito digitado errado; não prova que o documen
 ## Sigilo das falhas
 
 Documento é dado pessoal. Nenhuma mensagem de falha, código de falha, exceção ou forma serializada deste pacote repete o valor avaliado; a mensagem padrão só nomeia o tipo de documento, e `because()` e `withCode()` a substituem como em qualquer lugar do núcleo.
+
+**Com os atributos do núcleo é diferente:** a falha de um `#[AssertSpec]` ou de um `#[ValidateRule]` leva o valor recusado em `metadata['actual']`, também quando a especificação é uma destas. Tire-o antes de gravar a falha num log ou de mandá-la numa resposta.
 
 <!-- tested: secrecy -->
 ```php

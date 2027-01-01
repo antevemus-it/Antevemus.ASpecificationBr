@@ -26,7 +26,7 @@ A documentação oficial do pacote, uma página por assunto. As mesmas páginas 
 
 ### Qualidade
 
-- [Testes](quality/tests.md): o relatório do PHPUnit, as propriedades sobre documentos gerados e o teste de mutação.
+- [Testes](quality/tests.md): a suíte, as propriedades sobre documentos gerados e o teste de mutação.
 
 ### Projeto
 
